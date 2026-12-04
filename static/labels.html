@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="icon" type="image/png" href="/static/images/favicon.png"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part labels · Jared Watchworks</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  :root { --w: 2.25in; --h: 1.25in; --qr: .86in; --bar: .27in; --pad: .06in; --fs-name: 8.5pt; --fs-sku: 9pt; --fs-small: 5.5pt; }
+  body { padding: 28px 40px 60px; max-width: 1500px; margin: 0 auto; }
+  header.top { display: flex; justify-content: space-between; align-items: end; margin-bottom: 22px; } header.top h1 { font-size: 38px; }
+  .layout { display: grid; grid-template-columns: 420px 1fr; gap: 32px; align-items: start; }
+  .panel2 { background: var(--panel); border: 1px solid var(--line); padding: 20px 22px; position: sticky; top: 16px; max-height: calc(100vh - 32px); display: flex; flex-direction: column; }
+  .panel2 { overflow-y: auto; } .panel2 > * { flex-shrink: 0; } .panel2 > #plist { flex: 1 0 220px; }
+  .panel2 h2 { font: 500 11px var(--sans); letter-spacing: .25em; text-transform: uppercase; color: var(--gold); margin: 0 0 12px; }
+  .row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; } .row select, .row input[type=text] { width: auto; flex: 1; min-width: 120px; padding: 8px 10px; font-size: 13px; }
+  .row label { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; } .row input[type=checkbox] { width: auto; accent-color: var(--gold); }
+  .mini { background: #0d0d0e; color: var(--text); border: 1px solid var(--line); padding: 7px 12px; cursor: pointer; font: 500 11px var(--sans); letter-spacing: .12em; text-transform: uppercase; } .mini:hover { border-color: var(--gold); }
+  #plist { overflow-y: auto; border: 1px solid var(--line); flex: 1; min-height: 220px; }
+  #plist label { display: grid; grid-template-columns: 22px 1fr 54px; gap: 8px; align-items: center; padding: 8px 10px; border-bottom: 1px solid #1d1d20; font-size: 13px; cursor: pointer; }
+  #plist label:hover { background: #17171a; } #plist small { color: var(--muted); display: block; font-size: 11px; font-family: ui-monospace, Menlo, monospace; }
+  #plist input[type=number] { width: 54px; padding: 4px 6px; font-size: 12px; } #plist input[type=checkbox] { accent-color: var(--gold); width: auto; }
+  .count { color: var(--muted); font-size: 12px; margin: 10px 0; }
+  .partnote { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 12px; }
+
+  #sheet { background: #fff; padding: 18px; min-height: 300px; display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; }
+  .label { width: var(--w); height: var(--h); box-sizing: border-box; padding: var(--pad); background: #fff; color: #000; border: 1px dashed #bbb; overflow: hidden;
+    display: grid; grid-template-columns: var(--qr) 1fr; grid-template-rows: 1fr auto; column-gap: .07in; font-family: Helvetica, Arial, sans-serif; page-break-inside: avoid; break-inside: avoid; }
+  .label .qr { grid-row: 1; grid-column: 1; width: var(--qr); height: var(--qr); } .label .qr svg { width: 100%; height: 100%; display: block; }
+  .label .info { grid-row: 1; grid-column: 2; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .label .brand { font-size: var(--fs-small); letter-spacing: .22em; color: #7a6a3a; font-weight: 700; }
+  .label .name { font-size: var(--fs-name); font-weight: 700; line-height: 1.12; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  .label .sku { font: 700 var(--fs-sku) ui-monospace, Menlo, 'Courier New', monospace; letter-spacing: .02em; }
+  .label .meta { font-size: var(--fs-small); color: #555; text-transform: uppercase; letter-spacing: .08em; }
+  .label .bar { grid-row: 2; grid-column: 1 / -1; height: var(--bar); padding: 0 .05in; margin-top: .03in; } .label .bar svg { width: 100%; height: 100%; display: block; }
+  .size-sheet { --w: 2.625in; --h: 1in; --qr: .66in; --bar: .2in; --pad: .045in; --fs-name: 7pt; --fs-sku: 7.5pt; --fs-small: 4.8pt; }
+  .size-large { --w: 4in; --h: 2in; --qr: 1.38in; --bar: .45in; --pad: .1in; --fs-name: 14pt; --fs-sku: 13pt; --fs-small: 7.5pt; }
+  @media print {
+    body { padding: 0; background: #fff; max-width: none; } header.top, .panel2, .noprint { display: none !important; } .layout { display: block; }
+    #sheet { padding: 0; gap: 0; display: block; } .label { border: 0; }
+    .roll #sheet .label, .large #sheet .label { page-break-after: always; break-after: page; }
+    .sheetmode #sheet { display: grid; grid-template-columns: repeat(3, 2.625in); column-gap: .125in; row-gap: 0; }
+  }
+  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } .panel2 { position: static; max-height: none; } }
+</style>
+</head>
+<body class="roll">
+<header class="top">
+  <div style="display:flex;gap:26px;align-items:center"><a href="/admin" aria-label="Back to admin" style="display:block"><img src="/static/images/logo.png" alt="Jared Watchworks" width="712" height="585" style="height:78px;width:auto;display:block"></a>
+    <div><div class="eyebrow">Workshop</div><h1>Part labels</h1></div></div>
+  <div style="display:flex;gap:10px"><a class="btn" href="/admin/scan">Scan station</a><a class="btn" href="/admin">Back to admin</a></div>
+</header>
+<div class="layout">
+  <aside class="panel2">
+    <h2>1. Choose parts</h2>
+    <div class="row"><input type="text" id="q" placeholder="Search name or SKU" aria-label="Search parts"><select id="cat" aria-label="Category"><option value="">All categories</option></select></div>
+    <div class="row"><label><input type="checkbox" id="low"> Low or out of stock only</label><span style="flex:1"></span><button class="mini" id="all" type="button">Select shown</button><button class="mini" id="none" type="button">Clear</button></div>
+    <div id="plist" role="group" aria-label="Parts"></div>
+    <div class="count" id="count"></div>
+    <h2 style="margin-top:6px">2. Label size</h2>
+    <div class="row"><select id="size" aria-label="Label size">
+      <option value="roll">Roll label, 2.25 × 1.25 in (Dymo, Brother)</option>
+      <option value="sheet">Sheet label, 2.625 × 1 in (Avery 5160, 30 per page)</option>
+      <option value="large">Large label, 4 × 2 in (shipping-size roll)</option></select></div>
+    <div class="row"><button class="btn solid" id="print" type="button" style="flex:1">Print labels</button></div>
+    <div class="partnote">Every label carries a <b>QR code</b> (for phones and 2-D scanners) and a <b>Code 39 barcode</b> of the SKU (for classic red-laser scanners). Both open the part in the <a href="/admin/scan" style="color:var(--gold2)">scan station</a>.</div>
+  </aside>
+  <main><div id="sheet" aria-live="polite"></div></main>
+</div>
+<script src="/static/vendor/qrcode.js"></script>
+<script type="module" src="/static/labels.js"></script>
+</body>
+</html>

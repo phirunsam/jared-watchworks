@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="icon" type="image/png" href="/static/images/favicon.png"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan station · Jared Watchworks</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  body { padding: 28px 40px 60px; max-width: 1180px; margin: 0 auto; }
+  header.top { display: flex; justify-content: space-between; align-items: end; margin-bottom: 24px; } header.top h1 { font-size: 38px; }
+  .modes { display: flex; gap: 0; border: 1px solid var(--line); width: fit-content; margin-bottom: 14px; flex-wrap: wrap; }
+  .modes button { background: none; border: 0; color: var(--muted); padding: 14px 26px; font: 500 12px var(--sans); letter-spacing: .2em; text-transform: uppercase; cursor: pointer; border-right: 1px solid var(--line); }
+  .modes button:last-child { border: 0; } .modes button.on { background: #c8a96a1f; color: var(--gold2); box-shadow: inset 0 -2px 0 var(--gold); }
+  .modehelp { color: var(--muted); font-size: 13px; margin: 0 0 18px; min-height: 20px; } .qtyrow { display: inline-flex; gap: 8px; align-items: center; margin-left: 14px; font-size: 12px; color: var(--muted); } .qtyrow input { width: 64px; padding: 6px 8px; }
+  #scan { font-size: 24px; padding: 20px 22px; letter-spacing: .04em; border: 2px solid var(--line); background: #0d0d0e; width: 100%; transition: border-color .2s, box-shadow .3s; }
+  #scan:focus { border-color: var(--gold); outline: none; } #scan.ok { border-color: var(--ok); box-shadow: 0 0 0 4px #5fae7a33; } #scan.bad { border-color: var(--danger); box-shadow: 0 0 0 4px #d9534f33; }
+  .live { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin: 8px 0 24px; } .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); } .dot.off { background: var(--danger); }
+  .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--line); padding: 26px 30px; min-height: 260px; }
+  .card h2 { font-size: 34px; margin-bottom: 4px; } .card .sku { font: 600 14px ui-monospace, Menlo, monospace; color: var(--gold2); letter-spacing: .06em; }
+  .card .empty { color: var(--muted); } .big { display: flex; align-items: baseline; gap: 14px; margin: 18px 0 6px; } .big b { font: 500 74px/1 var(--serif); } .big span { color: var(--muted); }
+  .delta { font: 500 22px var(--sans); } .delta.up { color: var(--ok); } .delta.down { color: var(--warn); }
+  .badge { font-size: 10px; letter-spacing: .15em; text-transform: uppercase; padding: 3px 9px; border: 1px solid; } .b-ok { color: var(--ok); } .b-low { color: var(--warn); } .b-out { color: var(--danger); }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; font-size: 13px; margin: 14px 0; color: var(--muted); } .facts b { color: var(--text); font-weight: 400; }
+  .msg2 { margin-top: 12px; font-size: 14px; } .msg2.err { color: var(--danger); } .msg2.good { color: var(--ok); }
+  .countform { display: flex; gap: 10px; margin: 14px 0; align-items: center; } .countform input { width: 120px; font-size: 20px; padding: 10px 12px; }
+  h3.sec { font: 500 11px var(--sans); letter-spacing: .25em; text-transform: uppercase; color: var(--gold); margin: 20px 0 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; } td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid #1d1d20; } th { font: 500 10px var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; } .up { color: var(--ok); } .down { color: var(--warn); } .err { color: var(--danger); }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } body { padding: 18px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div style="display:flex;gap:26px;align-items:center"><a href="/admin" aria-label="Back to admin" style="display:block"><img src="/static/images/logo.png" alt="Jared Watchworks" width="712" height="585" style="height:78px;width:auto;display:block"></a>
+    <div><div class="eyebrow">Workshop</div><h1>Scan station</h1></div></div>
+  <div style="display:flex;gap:10px"><a class="btn" href="/admin/labels">Print labels</a><a class="btn" href="/admin">Back to admin</a></div>
+</header>
+
+<div class="modes" id="modes" role="group" aria-label="What a scan does">
+  <button data-mode="lookup" class="on">Look up</button><button data-mode="receive">Receive stock</button><button data-mode="use">Use stock</button><button data-mode="count">Count</button>
+</div>
+<p class="modehelp"><span id="help"></span><span class="qtyrow" id="qtyrow" hidden><label for="qty">Quantity per scan</label><input type="number" id="qty" min="1" max="999" value="1"></span></p>
+
+<input type="text" id="scan" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scan a part label here" aria-label="Scan or type a part code">
+<div class="live"><span class="dot" id="dot"></span><span id="livetext">Ready. Point your scanner at a label, or type a SKU and press Enter.</span></div>
+
+<div class="grid">
+  <section class="card" id="card" aria-live="polite"><p class="empty">Scan a part to see its stock, supplier and recent activity.</p></section>
+  <section>
+    <h3 class="sec" style="margin-top:0">This session</h3>
+    <table><thead><tr><th>Time</th><th>Part</th><th>Action</th><th style="text-align:right">Stock</th></tr></thead><tbody id="log"></tbody></table>
+  </section>
+</div>
+<script type="module" src="/static/scan.js"></script>
+</body>
+</html>

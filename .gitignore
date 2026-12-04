@@ -1,0 +1,14 @@
+# Local data: databases (customer and order records), downloaded OpenStreetMap extracts, generated indexes
+data/
+
+# Python and macOS clutter
+__pycache__/
+*.pyc
+.DS_Store
+
+# Large original photos. The website uses the resized copies in static/images/web and static/images/thumb,
+# so the originals stay on your computer only. (Also keeps the watermarked Adobe Stock preview and the
+# unused Pexels stand-ins out of the repository.)
+static/images/Gemini_Generated_Image_*.jpeg
+static/images/pexels-*.jpg
+static/images/AdobeStock_*

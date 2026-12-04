@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="icon" type="image/png" href="/static/images/favicon.png"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My account · Jared Watchworks</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  .page { max-width: 880px; margin: 0 auto; padding: 130px 24px 80px; }
+  .page h1 { font-size: 46px; } .page .lead { color: var(--muted); margin: 6px 0 32px; }
+  .box { border: 1px solid var(--line); background: var(--panel); padding: 30px; }
+  .auth { max-width: 440px; margin: 0 auto; }
+  .authwrap { display: grid; grid-template-columns: 1fr 1fr; max-width: 900px; margin: 0 auto; border: 1px solid var(--line); background: var(--panel); }
+  .authwrap .box { border: 0; align-self: center; } .authwrap .auth { margin: 0; max-width: none; }
+  .side { position: relative; min-height: 460px; margin: 0; } .side img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.8); }
+  .side figcaption { position: absolute; left: 24px; right: 24px; bottom: 22px; font: italic 500 24px/1.2 var(--serif); text-shadow: 0 2px 12px #000; }
+  @media (max-width: 760px) { .authwrap { grid-template-columns: 1fr; } .side { min-height: 200px; } }
+  .seg { display: flex; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .seg button { flex: 1; background: none; border: 0; color: var(--muted); font: 500 12px var(--sans); letter-spacing: .2em; text-transform: uppercase; padding: 12px; cursor: pointer; border-bottom: 2px solid transparent; }
+  .seg button.on { color: var(--gold2); border-color: var(--gold); }
+  .top { display: flex; justify-content: space-between; align-items: end; margin-bottom: 28px; }
+  .link { background: none; border: 0; color: var(--gold2); font: 500 12px var(--sans); letter-spacing: .2em; text-transform: uppercase; cursor: pointer; }
+  .order { margin-bottom: 26px; } .order .hd { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+  .order h2 { font-size: 28px; } .order .meta { color: var(--muted); font-size: 13px; }
+  .pill { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; padding: 4px 12px; border: 1px solid var(--gold); color: var(--gold2); }
+  .pill.cancelled { border-color: var(--danger); color: var(--danger); } .pill.delivered { border-color: var(--ok); color: var(--ok); }
+  .prog { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 24px 0 8px; }
+  .prog div { border-top: 3px solid var(--line); padding-top: 8px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .prog div.done { border-color: var(--gold); color: var(--text); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 22px; font-size: 14px; }
+  .cols h3 { font: 500 11px var(--sans); letter-spacing: .25em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  .cols p { margin: 2px 0; color: var(--muted); } .cols p b { color: var(--text); font-weight: 400; }
+  .track { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 18px; }
+  .tl { list-style: none; margin: 10px 0 0; padding: 0 0 0 18px; border-left: 1px solid var(--line); }
+  .tl li { position: relative; padding: 0 0 12px 14px; font-size: 13px; } .tl li::before { content: ''; position: absolute; left: -22px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+  .tl small { display: block; color: var(--muted); }
+  .banner { border: 1px solid var(--ok); color: var(--ok); padding: 14px 18px; margin-bottom: 24px; }
+  @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } .prog div { font-size: 8px; } }
+</style>
+</head>
+<body>
+<header class="nav"><a href="/" class="brand" aria-label="Jared Watchworks home"><img src="/static/images/logo.png" alt="Jared Watchworks" width="712" height="585"></a>
+  <nav><a href="/about">Our craft</a><a href="/gallery">Lookbook</a><a href="/build">Design yours</a><a href="/account" data-account>Sign in</a></nav></header>
+<main class="page" id="app"></main>
+<footer><p class="copyright">&copy; 2026 Phirun Sam. All rights reserved. Website design and code by Phirun Sam.</p></footer>
+<script type="module" src="/static/account.js"></script>
+</body>
+</html>

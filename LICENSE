@@ -1,0 +1,13 @@
+Copyright (c) 2026 Phirun Sam. All rights reserved.
+
+This website, its source code, database design and written content were created by Phirun Sam.
+No permission is granted to copy, modify, distribute, sublicense or use this work, in whole or in
+part, without prior written permission from Phirun Sam.
+
+Third-party material is not covered by this notice and stays under its own licences:
+  - Three.js (static/vendor/): MIT License, (c) three.js authors.
+  - qrcode.js (static/vendor/): QR Code Generator for JavaScript by Kazuhiko Arase, MIT License.
+  - studio.hdr (static/vendor/): "Studio Small 09" HDRI from Poly Haven (polyhaven.com), CC0 public domain.
+  - Address data built into data/addresses.db: (c) OpenStreetMap contributors, Open Database Licence (ODbL), openstreetmap.org/copyright.
+  - Photographs in static/images/: copyright of their respective photographers (sourced from Pexels
+    and Adobe Stock). Check each licence before using them commercially.

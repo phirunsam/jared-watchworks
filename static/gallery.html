@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="icon" type="image/png" href="/static/images/favicon.png"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lookbook · Jared Watchworks</title>
+<meta name="description" content="Custom luxury watches handcrafted in Spanish Fork, Utah, shown on the wrist at work and play, and in their presentation boxes.">
+<link rel="stylesheet" href="/static/style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<header class="nav">
+  <a href="/" class="brand" aria-label="Jared Watchworks home"><img src="/static/images/logo.png" alt="Jared Watchworks" width="712" height="585"></a>
+  <nav><a href="/about">Our craft</a><a href="/gallery">Lookbook</a><a href="/build">Design yours</a><a href="/account" data-account>Sign in</a></nav>
+</header>
+<main class="look">
+  <div class="eyebrow">Lookbook</div>
+  <h1>Luxury you can <em style="color:var(--gold2)">work in.</em></h1>
+  <p class="lead">Fully custom watches, handcrafted in Spanish Fork, Utah, shown where they belong: on the wrist, on the job and at the biggest moments. Pick what pulls you in, then build your own.</p>
+  <div class="chips" id="chips" role="group" aria-label="Filter photos">
+    <button type="button" data-cat="all" class="on">All</button>
+    <button type="button" data-cat="watches">The watches</button>
+    <button type="button" data-cat="worn">Worn hard</button>
+    <button type="button" data-cat="boxed">Boxed</button>
+  </div>
+  <div class="masonry" id="grid"></div>
+  <p style="margin-top:50px"><a class="btn solid" href="/build">Design your watch</a></p>
+</main>
+<footer><img class="foot-logo" src="/static/images/logo.png" alt="" width="712" height="585" loading="lazy">JARED WATCHWORKS · HANDCRAFTED IN SPANISH FORK, UTAH, USA<p class="copyright">&copy; 2026 Phirun Sam. All rights reserved. Website design and code by Phirun Sam.</p></footer>
+<dialog class="light" id="light" aria-label="Photo viewer">
+  <button type="button" id="close">Close</button>
+  <img id="big" alt="">
+  <div class="cap"><h2 id="t"></h2><p id="c"></p><p class="d" id="d"></p></div>
+</dialog>
+<script type="module" src="/static/gallery.js"></script>
+</body>
+</html>

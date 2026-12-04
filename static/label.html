@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="icon" type="image/png" href="/static/images/favicon.png"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipping label</title>
+<style>
+  @page { size: 4in 6in; margin: 0; }
+  * { box-sizing: border-box; }
+  body { font: 13px/1.35 Helvetica, Arial, sans-serif; color: #000; background: #ddd; margin: 0; }
+  .bar { width: 4in; margin: 16px auto 0; display: flex; gap: 10px; }
+  .bar button, .bar a { font: 600 13px Helvetica, Arial; padding: 9px 16px; border: 1px solid #333; background: #fff; cursor: pointer; text-decoration: none; color: #000; }
+  .label { width: 4in; height: 6in; background: #fff; margin: 12px auto 30px; padding: .18in; border: 2px solid #000; display: flex; flex-direction: column; }
+  .row { border-bottom: 2px solid #000; padding: 6px 0; } .row:last-child { border: 0; }
+  .from { font-size: 10px; } .from b { font-size: 11px; }
+  .to { flex: 1; padding: 10px 0; } .to small { font-size: 10px; letter-spacing: .15em; } .to div.addr { font: 700 19px/1.25 Helvetica, Arial; margin-top: 4px; }
+  .svc { display: flex; justify-content: space-between; align-items: center; } .svc .big { font: 800 30px Helvetica, Arial; }
+  .code { text-align: center; padding: 10px 0 4px; } .code svg { max-width: 100%; height: 64px; } .code .n { font: 700 14px 'Courier New', monospace; letter-spacing: .12em; margin-top: 4px; }
+  .sim { text-align: center; font: 700 10px Helvetica, Arial; letter-spacing: .12em; border: 1.5px solid #000; padding: 3px; margin-top: 6px; }
+  @media print { body { background: #fff; } .bar { display: none; } .label { margin: 0; border: 0; } }
+</style>
+</head>
+<body>
+<div class="bar"><button id="print">Print label</button><a href="/admin">Back to admin</a></div>
+<div class="label" id="label">Loading…</div>
+<script type="module">
+import { code39 } from '/static/code39.js';
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const id = Number(new URLSearchParams(location.search).get('id'));
+const box = document.getElementById('label');
+try {
+  const res = await fetch('/api/admin/order?id=' + id); const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Order not found');
+  const o = data.order, sh = o.shipment;
+  if (!sh) throw new Error('Create a shipment for this order first.');
+  box.replaceChildren();
+  const from = el('div', 'row from'); from.append(el('b', null, 'FROM: ' + data.ship_from[0]), ...data.ship_from.slice(1).map((t) => el('div', null, t)));
+  const svc = el('div', 'row svc'); const sl = el('div'); sl.append(el('b', null, sh.carrier), el('div', null, sh.service + ' · ' + (sh.weight_g / 1000).toFixed(2) + ' kg'));
+  svc.append(sl, el('div', 'big', sh.service === 'Overnight' ? 'NDA' : sh.service === '2-Day' ? '2D' : 'GND'));
+  const to = el('div', 'row to'); to.append(el('small', null, 'SHIP TO'));
+  const a = el('div', 'addr');
+  [o.ship_name, o.ship_line1, o.ship_line2, [o.ship_city, o.ship_region, o.ship_postal].filter(Boolean).join(' '), o.ship_country, o.ship_phone && ('Tel ' + o.ship_phone)]
+    .filter(Boolean).forEach((t) => a.append(el('div', null, t)));
+  to.append(a);
+  const code = el('div', 'row code'); code.append(code39(sh.tracking_number, 64, 1.5), el('div', 'n', sh.tracking_number));
+  const ref = el('div', 'row from'); ref.append(el('div', null, `Order #${o.id} · Insured · Fragile: watch`), el('div', 'sim', 'SIMULATED LABEL: NOT VALID FOR POSTAGE'));
+  box.append(from, svc, to, code, ref);
+  document.getElementById('print').onclick = () => {
+    fetch('/api/admin/printed', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: o.id, doc: 'label' }) }).catch(() => {});
+    window.print();
+  };
+} catch (e) { box.textContent = e.message; }
+</script>
+</body>
+</html>

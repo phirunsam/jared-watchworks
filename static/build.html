@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="icon" type="image/png" href="/static/images/favicon.png"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design your watch · Jared Watchworks</title>
+<link rel="stylesheet" href="/static/style.css">
+<script type="importmap">{"imports":{"three":"/static/vendor/three.module.js","three/addons/":"/static/vendor/"}}</script>
+</head>
+<body>
+<header class="nav" style="background:none;pointer-events:none">
+  <a href="/" class="brand" style="pointer-events:auto" aria-label="Jared Watchworks home"><img src="/static/images/logo.png" alt="Jared Watchworks" width="712" height="585"></a>
+  <nav style="pointer-events:auto;font-size:12px;letter-spacing:.2em;text-transform:uppercase;display:flex;gap:28px"><a href="/about" style="color:var(--muted)">Our craft</a><a href="/account" data-account style="color:var(--muted)">Account</a></nav>
+</header>
+<main class="build">
+  <div class="viewer">
+    <canvas id="view"></canvas>
+    <div class="overlay" id="labels"></div>
+    <div class="hint"><div>Drag to rotate · scroll to zoom</div></div>
+    <div class="toolbar">
+      <button data-view="front" class="active">Front</button>
+      <button data-view="back">Back</button>
+      <button data-view="angle">Angle</button>
+      <span class="sep"></span>
+      <button id="spin">360° spin</button>
+      <button id="hd" class="active" title="Photo-realistic rendering. Turn off on a slower computer.">HD</button>
+      <span class="sep"></span>
+      <label class="explode">Take apart <input type="range" id="explode" min="0" max="100" value="0" aria-label="Take the watch apart"></label>
+    </div>
+  </div>
+  <aside class="panel">
+    <h1>Design your watch</h1>
+    <p class="lead">Fully custom, handcrafted in Spanish Fork, Utah. Every choice updates the watch on the left. Click a label in the take-apart view to jump to that part.</p>
+    <div id="groups"></div>
+
+    <div class="group" id="g-engraving">
+      <h3>Caseback engraving <span id="eng-price"></span></h3>
+      <textarea id="engraving" rows="2" placeholder="Your words here" aria-label="Engraving text"></textarea>
+      <div class="help"><span id="eng-note"></span><span id="eng-count"></span></div>
+    </div>
+
+    <div class="group">
+      <h3>Your order</h3>
+      <div class="summary" id="summary"></div>
+      <button class="btn solid" style="width:100%" id="checkout" type="button">Continue to checkout</button>
+      <div class="msg" id="msg" role="status"></div>
+    </div>
+    <p class="copyright">&copy; 2026 Phirun Sam. All rights reserved. Website design and code by Phirun Sam.</p>
+  </aside>
+</main>
+<script type="module" src="/static/build.js"></script>
+</body>
+</html>

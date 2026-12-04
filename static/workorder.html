@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="icon" type="image/png" href="/static/images/favicon.png"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work order</title>
+<style>
+  @page { size: letter; margin: 14mm; }
+  * { box-sizing: border-box; }
+  body { font: 13px/1.45 Helvetica, Arial, sans-serif; color: #000; background: #eee; margin: 0; }
+  .sheet { background: #fff; max-width: 8.2in; margin: 20px auto; padding: 28px 34px; }
+  .bar { max-width: 8.2in; margin: 16px auto 0; display: flex; gap: 10px; }
+  .bar button, .bar a { font: 600 13px Helvetica, Arial; padding: 9px 18px; border: 1px solid #333; background: #fff; cursor: pointer; text-decoration: none; color: #000; }
+  h1 { font-size: 26px; margin: 0; letter-spacing: .04em; } h2 { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; margin: 22px 0 6px; border-bottom: 2px solid #000; padding-bottom: 3px; }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+  .meta { margin-top: 6px; } .meta span { display: inline-block; min-width: 90px; color: #555; }
+  table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 5px 8px; border: 1px solid #999; vertical-align: top; } th { background: #f0f0f0; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+  .engrave { border: 3px double #000; padding: 14px 20px; text-align: center; font: italic 30px/1.3 Georgia, serif; white-space: pre-line; margin-top: 6px; }
+  .small { font-size: 11px; color: #555; } .box { display: inline-block; width: 14px; height: 14px; border: 1.5px solid #000; vertical-align: -2px; text-align: center; line-height: 12px; font-size: 13px; }
+  .lines div { border-bottom: 1px solid #999; height: 26px; } .sig { display: flex; gap: 40px; margin-top: 26px; } .sig div { flex: 1; border-top: 1px solid #000; padding-top: 3px; font-size: 11px; color: #555; }
+  @media print { body { background: #fff; } .sheet { margin: 0; padding: 0; max-width: none; } .bar { display: none; } }
+</style>
+</head>
+<body>
+<div class="bar"><button id="print">Print work order</button><a href="/admin">Back to admin</a></div>
+<div class="sheet" id="sheet">Loading…</div>
+<script type="module">
+import { code39 } from '/static/code39.js';
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const money = (c) => '$' + (c / 100).toFixed(2);
+const id = Number(new URLSearchParams(location.search).get('id'));
+const sheet = document.getElementById('sheet');
+try {
+  const res = await fetch('/api/admin/order?id=' + id); const { order: o } = await res.json();
+  if (!res.ok) throw new Error('Order not found');
+  document.title = 'Work order #' + o.id;
+  sheet.replaceChildren();
+  const head = el('div', 'head'), l = el('div');
+  const lg = el('img'); lg.src = '/static/images/logo-print.png'; lg.alt = 'Jared Watchworks'; lg.style.cssText = 'height:64px;width:auto;display:block;margin:0 0 8px -4px';
+  l.append(lg, el('h1', null, 'WORK ORDER #' + o.id), el('div', 'small', 'Workshop copy'));
+  const meta = el('div', 'meta');
+  [['Customer', o.customer_name], ['Placed', o.created_at + ' UTC'], ['Payment', o.payment_status], ['Ship to', [o.ship_city, o.ship_region].filter(Boolean).join(', ')], ['Status', o.status.replace('_', ' ')]]
+    .forEach(([k, v]) => { const d = el('div'); d.append(el('span', null, k), document.createTextNode(v)); meta.append(d); });
+  l.append(meta);
+  const bc = el('div'); bc.append(code39('WO' + String(o.id).padStart(6, '0'), 54, 1.6)); bc.append(el('div', 'small', 'WO' + String(o.id).padStart(6, '0'))); bc.style.textAlign = 'center';
+  head.append(l, bc); sheet.append(head);
+
+  sheet.append(el('h2', null, 'Parts to pull'));
+  const t = el('table'), hr = el('tr'); ['✓', 'Category', 'SKU', 'Part', 'Supplier'].forEach((h) => hr.append(el('th', null, h))); t.append(hr);
+  o.items.forEach((i) => { const r = el('tr'); const c = el('td'); c.append(el('span', 'box')); r.append(c, el('td', null, i.category.replace('gems', ' gems')), el('td', null, i.sku), el('td', null, i.name), el('td', null, i.supplier)); t.append(r); });
+  sheet.append(t);
+
+  sheet.append(el('h2', null, 'Caseback engraving (check spelling against this sheet)'));
+  sheet.append(o.engraving ? el('div', 'engrave', o.engraving) : el('div', 'small', 'No engraving on this order.'));
+
+  sheet.append(el('h2', null, 'Build steps'));
+  const st = el('table'), sh = el('tr'); ['Done', 'Step', 'Initials', 'Date'].forEach((h) => sh.append(el('th', null, h))); st.append(sh);
+  o.steps.forEach((s) => { const r = el('tr'); const c = el('td'); const b = el('span', 'box', s.done_at ? '✓' : ''); c.append(b);
+    r.append(c, el('td', null, s.label), el('td', null, ''), el('td', null, s.done_at ? s.done_at.slice(0, 10) : '')); st.append(r); });
+  sheet.append(st);
+
+  sheet.append(el('h2', null, 'Timing record (seconds per day)'));
+  const tt = el('table'), th = el('tr'); ['', 'Dial up', 'Dial down', 'Crown up', 'Crown down', 'Amplitude'].forEach((h) => th.append(el('th', null, h))); tt.append(th);
+  ['Day 1', 'Day 2', 'Final'].forEach((d) => { const r = el('tr'); r.append(el('td', null, d)); for (let i = 0; i < 5; i++) r.append(el('td', null, '')); tt.append(r); });
+  sheet.append(tt);
+
+  sheet.append(el('h2', null, 'Notes'));
+  const notes = el('div', 'lines'); notes.append(el('div'), el('div'), el('div')); sheet.append(notes);
+  const sig = el('div', 'sig'); sig.append(el('div', null, 'Watchmaker'), el('div', null, 'Quality check'), el('div', null, 'Date')); sheet.append(sig);
+
+  document.getElementById('print').onclick = async () => {
+    fetch('/api/admin/printed', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: o.id, doc: 'workorder' }) }).catch(() => {});
+    window.print();
+  };
+} catch (e) { sheet.textContent = e.message; }
+</script>
+</body>
+</html>
